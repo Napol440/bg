@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useGameStore } from '../state/gameStore';
+import { DiscordBadge } from '../discord/DiscordBadge';
 import { PLAYER_COLORS } from '../three/Board';
 import type { WinReason } from '@santorini/engine';
 
@@ -41,6 +42,7 @@ export function HUD() {
   return (
     <div className="hud">
       <div className="hud-top">
+        <DiscordBadge />
         {state.players.map((player, i) => (
           <div
             key={player.id}
