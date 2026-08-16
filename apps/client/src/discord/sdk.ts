@@ -10,7 +10,7 @@ export interface DiscordIdentity {
 
 export type DiscordStatus =
   | { state: 'loading' }
-  | { state: 'connected'; identity: DiscordIdentity }
+  | { state: 'connected'; identity: DiscordIdentity; instanceId: string }
   | { state: 'unavailable'; reason: 'missing-client-id' | 'not-in-discord' | 'auth-error' };
 
 const READY_TIMEOUT_MS = 2500;
@@ -61,6 +61,7 @@ export async function initDiscord(): Promise<DiscordStatus> {
 
     return {
       state: 'connected',
+      instanceId: sdk.instanceId,
       identity: {
         userId: auth.user.id,
         username: auth.user.username,

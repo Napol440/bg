@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { Board } from './Board';
@@ -26,7 +27,9 @@ export function Scene() {
         <meshStandardMaterial color="#3fa9e0" roughness={0.9} />
       </mesh>
 
-      <Board />
+      <Suspense fallback={null}>
+        <Board />
+      </Suspense>
 
       <OrbitControls
         target={[0, 0, 0]}

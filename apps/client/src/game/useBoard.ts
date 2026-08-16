@@ -17,8 +17,15 @@ export interface BoardView {
  */
 export function useBoard(): BoardView {
   const state = useGameStore((s) => s.game.state);
+  const mode = useGameStore((s) => s.mode);
+  const session = useGameStore((s) => s.session);
 
   return useMemo(() => {
+    // In online mode only the player whose turn it is may interact.
+    if (mode === 'online' && session && state.turn !== session.myId) {
+      return { state, targets: new Set(), selectable: new Set() };
+    }
+
     const game = useGameStore.getState().game;
     let targets = new Set<string>();
     let selectable = new Set<string>();
@@ -43,5 +50,5 @@ export function useBoard(): BoardView {
     }
 
     return { state, targets, selectable };
-  }, [state]);
+  }, [state, mode, session]);
 }

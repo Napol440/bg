@@ -12,7 +12,26 @@ const REASON_TEXT: Record<WinReason, string> = {
 
 export function HUD() {
   const state = useGameStore((s) => s.game.state);
+  const mode = useGameStore((s) => s.mode);
+  const session = useGameStore((s) => s.session);
   const newGame = useGameStore((s) => s.newGame);
+
+  const names = useMemo(() => {
+    const map = new Map<string, string>();
+    if (mode === 'online' && session) {
+      for (const p of session.players) map.set(p.userId, p.username);
+    }
+    for (const p of state.players) {
+      if (!map.has(p.id)) {
+        map.set(
+          p.id,
+          p.name ??
+            `Player ${state.players.findIndex((x) => x.id === p.id) + 1}`,
+        );
+      }
+    }
+    return map;
+  }, [mode, session, state.players]);
 
   const { prompt, activeIndex } = useMemo(() => {
     const activeIndex = state.players.findIndex((p) => p.id === state.turn);
@@ -36,8 +55,9 @@ export function HUD() {
     return { prompt, activeIndex };
   }, [state]);
 
-  const activeName =
-    state.players[activeIndex]?.name ?? `Player ${activeIndex + 1}`;
+  const activeName = names.get(state.turn) ?? `Player ${activeIndex + 1}`;
+  const isMyTurn = mode !== 'online' || state.turn === session?.myId;
+  const canRestart = mode !== 'online' || session?.role === 'host';
 
   return (
     <div className="hud">
@@ -48,8 +68,11 @@ export function HUD() {
             key={player.id}
             className={`player-card${player.id === state.turn && state.phase !== 'game-over' ? ' active' : ''}`}
           >
-            <span className="dot" style={{ background: PLAYER_COLORS[i] ?? '#888' }} />
-            <span>{player.name ?? `Player ${i + 1}`}</span>
+            <span
+              className="dot"
+              style={{ background: PLAYER_COLORS[i] ?? '#888' }}
+            />
+            <span>{names.get(player.id) ?? `Player ${i + 1}`}</span>
           </div>
         ))}
       </div>
@@ -58,15 +81,17 @@ export function HUD() {
         <div className="game-over">
           <div className="winner">
             {state.winnerId
-              ? `${state.players.find((p) => p.id === state.winnerId)?.name ?? 'A player'} wins!`
+              ? `${names.get(state.winnerId) ?? 'A player'} wins!`
               : 'Game over'}
           </div>
           <div className="reason">
             {state.winReason ? REASON_TEXT[state.winReason] : ''}
           </div>
-          <button className="btn" onClick={newGame}>
-            New game
-          </button>
+          {canRestart && (
+            <button className="btn" onClick={newGame}>
+              {mode === 'online' ? 'Restart (as host)' : 'New game'}
+            </button>
+          )}
         </div>
       ) : (
         <div className="hud-bottom">
@@ -75,11 +100,15 @@ export function HUD() {
               className="dot"
               style={{ background: PLAYER_COLORS[activeIndex] ?? '#888' }}
             />
-            {activeName}&rsquo;s turn &mdash; {prompt}
+            {mode === 'online' && !isMyTurn
+              ? `Waiting for ${activeName}&hellip;`
+              : `${isMyTurn && mode === 'online' ? 'Your turn' : `${activeName}&rsquo;s turn`} &mdash; ${prompt}`}
           </div>
-          <button className="btn" onClick={newGame}>
-            Restart
-          </button>
+          {canRestart && (
+            <button className="btn" onClick={newGame}>
+              Restart
+            </button>
+          )}
         </div>
       )}
     </div>
