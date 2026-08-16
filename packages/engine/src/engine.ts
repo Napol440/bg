@@ -317,6 +317,11 @@ export class Game {
     return selectableWorkers(this.state, this.rules);
   }
 
+  /** First unplaced worker of the active player (setup phase). */
+  nextPlacementWorker(): WorkerId | undefined {
+    return nextPlacementWorker(this.state, this.state.turn);
+  }
+
   place(workerId: WorkerId, cell: CellId): this {
     this.state = applyPlacement(this.state, workerId, cell, this.rules);
     return this;

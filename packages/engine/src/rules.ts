@@ -1,4 +1,4 @@
-import type { CellId, GameState, Level, Rules } from './types';
+import type { CellId, Level, Rules } from './types';
 import { adjacent, cellId, getTower, parseCellId, workerAt } from './board';
 
 /**
